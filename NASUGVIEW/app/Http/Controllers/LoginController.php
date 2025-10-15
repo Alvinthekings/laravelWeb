@@ -6,11 +6,47 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
-use App\Models\Signup;
+use App\Models\User;
 use App\Models\Login;
+use Laravel\Sanctum\HasApiTokens;
+
+use App\Models\Signup;
 
 class LoginController extends Controller
 {
+    // API login for mobile/app
+    public function apiLogin(Request $request)
+    {
+        $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // Debug logging
+        Log::debug('apiLogin attempt', [
+            'email' => $request->email,
+            'password' => $request->password,
+            'user' => $user,
+            'hash_check' => $user ? Hash::check($request->password, $user->password) : null,
+        ]);
+
+        if ($user && Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'success' => true,
+                'user' => [
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'profile_image' => $user->profile_image ?? '',
+                    'cover_image' => $user->cover_image ?? '',
+                ]
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Invalid credentials.']);
+    }
     public function showForm()
     {
         return view('login');
@@ -91,9 +127,11 @@ class LoginController extends Controller
         }
     }
 
+    
     public function logout()
     {
         Session::flush();
         return redirect('/login')->with('success', 'You have been logged out.');
     }
+    
 }

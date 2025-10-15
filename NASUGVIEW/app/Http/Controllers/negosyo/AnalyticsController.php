@@ -9,12 +9,13 @@ use App\Models\BusinessOwnerAccount;
 use App\Models\Form;
 use App\Models\Response;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AnalyticsController extends Controller
 {
     public function index(Request $request)
     {
-        $consumerCount = Signup::where('role', 'consumer')->count();
+        $consumerCount      = Signup::where('role', 'consumer')->count();
         $businessOwnerCount = BusinessOwnerAccount::count();
 
         $businessTypeCounts = BusinessOwnerAccount::select('business_type', DB::raw('count(*) as count'))
@@ -22,42 +23,48 @@ class AnalyticsController extends Controller
             ->pluck('count', 'business_type');
 
         // Filters
-        $month = $request->query('month');
-        $title = $request->query('title');
-        $selectedYear = $request->query('year') ?? now()->year;
+        $selectedYear  = (int) ($request->query('year') ?? now()->year);
+        $selectedMonth = $this->normalizeMonth($request->query('month')); // null | 1..12
 
-        // Event Count
-        $eventQuery = Form::query();
-        if ($month) {
-            $eventQuery->whereMonth('created_at', $month);
+        // Event Count (by year + optional month) using date range (timezone-safe)
+        if (!is_null($selectedMonth)) {
+            $start = Carbon::create($selectedYear, $selectedMonth, 1)->startOfDay();
+            $end   = (clone $start)->endOfMonth()->endOfDay();
+        } else {
+            $start = Carbon::create($selectedYear, 1, 1)->startOfDay();
+            $end   = Carbon::create($selectedYear, 12, 31)->endOfDay();
         }
-        $eventCount = $eventQuery->count();
 
-        // Attendee Count
+        $eventCount = (int) Form::whereBetween('created_at', [
+            $start->toDateTimeString(), $end->toDateTimeString()
+        ])->count();
+
+        // Attendee Count (by title only)
+        $title = $request->query('title');
         $attendeeQuery = Response::query();
         if ($title) {
-            $attendeeQuery->whereHas('form', function ($query) use ($title) {
-                $query->whereRaw('LOWER(title) = ?', [strtolower($title)]);
+            $attendeeQuery->whereHas('form', function ($q) use ($title) {
+                $q->whereRaw('LOWER(title) = ?', [strtolower($title)]);
             });
         }
-        $attendeeCount = $attendeeQuery->count();
+        $attendeeCount = (int) $attendeeQuery->count();
 
-        // Monthly Event Data (Line Chart) by Year
+        // Line chart monthly data by year
         $monthlyEvents = Form::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
             ->whereYear('created_at', $selectedYear)
             ->groupBy('month')
             ->orderBy('month')
             ->pluck('count', 'month');
 
-        $eventMonthlyData = collect(range(1, 12))->mapWithKeys(function ($m) use ($monthlyEvents) {
-            return [$m => $monthlyEvents->get($m, 0)];
-        });
+        $eventMonthlyData = collect(range(1, 12))->mapWithKeys(fn($m) => [$m => (int) ($monthlyEvents[$m] ?? 0)]);
 
-        // Year options for year dropdown
+        // Year dropdown options
         $availableYears = Form::selectRaw('YEAR(created_at) as year')
             ->distinct()
             ->orderByDesc('year')
             ->pluck('year');
+
+        $activeMonthLabel = $this->monthLabel($selectedMonth);
 
         return view('negosyo.dashboard', compact(
             'consumerCount',
@@ -67,23 +74,39 @@ class AnalyticsController extends Controller
             'attendeeCount',
             'eventMonthlyData',
             'selectedYear',
-            'availableYears'
+            'availableYears',
+            'selectedMonth',
+            'activeMonthLabel'
         ));
     }
 
-    // AJAX: /negosyo/events/filter?month=07
+    // GET /negosyo/events/filter?month=08&year=2025
     public function filterEvents(Request $request)
     {
-        $month = $request->query('month');
+        $year  = (int) ($request->query('year') ?? now()->year);
+        $month = $this->normalizeMonth($request->query('month')); // null | 1..12
 
-        $eventCount = Form::when($month, function ($query) use ($month) {
-            $query->whereMonth('created_at', $month);
-        })->count();
+        if (!is_null($month)) {
+            $start = Carbon::create($year, $month, 1)->startOfDay();
+            $end   = (clone $start)->endOfMonth()->endOfDay();
+        } else {
+            $start = Carbon::create($year, 1, 1)->startOfDay();
+            $end   = Carbon::create($year, 12, 31)->endOfDay();
+        }
 
-        return response()->json(['count' => $eventCount]);
+        $count = Form::whereBetween('created_at', [
+            $start->toDateTimeString(), $end->toDateTimeString()
+        ])->count();
+
+        return response()->json([
+            'count'      => (int) $count,
+            'year'       => $year,
+            'month'      => is_null($month) ? null : str_pad((string) $month, 2, '0', STR_PAD_LEFT),
+            'monthLabel' => $this->monthLabel($month),
+        ]);
     }
 
-    // AJAX: /negosyo/attendees/filter?title=EventTitle
+    // GET /negosyo/attendees/filter?title=...
     public function filterAttendees(Request $request)
     {
         $title = $request->query('title');
@@ -94,6 +117,25 @@ class AnalyticsController extends Controller
             });
         })->count();
 
-        return response()->json(['count' => $attendeeCount]);
+        return response()->json(['count' => (int) $attendeeCount]);
+    }
+
+    private function normalizeMonth($m): ?int
+    {
+        if (is_null($m)) return null;
+        $s = strtolower(trim((string) $m));
+        if ($s === '' || $s === 'all') return null;
+        $val = (int) ltrim($s, '0');
+        if ($val < 1 || $val > 12) return null;
+        return $val;
+    }
+
+    private function monthLabel(?int $m): string
+    {
+        $map = [
+            1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',
+            7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'
+        ];
+        return is_null($m) ? 'All months' : $map[$m];
     }
 }

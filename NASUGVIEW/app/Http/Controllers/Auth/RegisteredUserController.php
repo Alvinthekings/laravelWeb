@@ -28,24 +28,48 @@ class RegisteredUserController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        $rules = [
+            'username' => 'required|string|max:255|unique:users,username',
+            'email' => 'required|string|lowercase|email|max:255|unique:users,email',
+            'password' => ['required', 'min:8'],
+            'role' => 'required|in:consumer,business_owner',
+        ];
+        if ($request->role === 'business_owner') {
+            $rules['business_permit'] = 'required|file|mimes:pdf,jpg,jpeg,png';
+            $rules['mayors_permit'] = 'required|file|mimes:pdf,jpg,jpeg,png';
+        }
+        $validated = $request->validate($rules);
+
+        // Handle file uploads
+        $business_permit_path = null;
+        $mayors_permit_path = null;
+        if ($request->role === 'business_owner') {
+            if ($request->hasFile('business_permit')) {
+                $business_permit_path = $request->file('business_permit')->store('permits', 'public');
+            }
+            if ($request->hasFile('mayors_permit')) {
+                $mayors_permit_path = $request->file('mayors_permit')->store('permits', 'public');
+            }
+        }
 
         $user = User::create([
-            'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => $request->role,
+            'business_permit' => $business_permit_path,
+            'mayors_permit' => $mayors_permit_path,
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return to_route('dashboard');
+        // For API, return JSON
+        return response()->json([
+            'success' => true,
+            'user' => $user,
+            'message' => 'Registration successful.'
+        ]);
     }
 }

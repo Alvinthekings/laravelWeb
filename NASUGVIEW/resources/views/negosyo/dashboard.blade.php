@@ -4,190 +4,53 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 
 <style>
-  body {
-    background-color: #d0e7cc;
-    overflow-x: hidden;
+  body { background-color: #d0e7cc; overflow-x: hidden; }
+  .container { padding: 1.5rem; }
+
+  /* ---------- TOP SUMMARY CARDS (5-up) ---------- */
+  .stats-summary-row{
+    display:flex; flex-wrap:wrap; gap:15px; margin-top:2rem; justify-content:space-between;
   }
-
-  .container {
-    padding: 1.5rem;
+  .stat-card{
+    /* 5 cards per row on wide screens */
+    flex:1 1 calc(20% - 15px);
+    max-width:calc(20% - 15px);
+    background:#14532d; color:#fff; border-radius:16px; padding:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,.1); text-align:center;
   }
-
-  .welcome-card {
-    margin: 2rem auto 1rem;
-    padding: 1.5rem 2rem;
-    border-radius: 20px;
-    background-color: #ffffff;
-    border: 2px solid #14532d;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-    flex-wrap: wrap;
+  .stat-card h5{
+    font-size:.75rem; line-height:1.2; text-transform:uppercase; color:#fff !important; margin:0;
   }
+  .stat-value{ display:flex; justify-content:center; align-items:center; gap:6px; margin-top:10px; }
+  .stat-value h2{ font-size:1.5rem; font-weight:700; font-family:monospace; color:#fff; margin:0; }
+  .stat-value i{ font-size:1.4rem; color:#e3f6df; }
 
-  .welcome-card img {
-    width: 35px; /* Reduced profile image size */
-    height: 35px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #14532d;
+  /* ---------- BELOW: YOUR EXISTING SECTIONS ---------- */
+  .overview-wrapper { display:flex; flex-wrap:wrap; gap:20px; margin-top:2rem; }
+  .overview-card { flex:1 1 100%; background:#fff; border:2px solid #14532d; border-radius:16px; padding:20px; box-shadow:0 6px 20px rgba(0,0,0,.1); }
+
+  .chart-card { background:#fff; border:2px solid #14532d; border-radius:16px; padding:20px; box-shadow:0 6px 20px rgba(0,0,0,.1); }
+  .filter-button { background:#14532d; border:none; color:#fff; padding:5px 14px; border-radius:8px; font-size:.9rem; }
+  .filter-button:hover { background:#104220; }
+  .dropdown-item.active, .dropdown-item:active { background:#14532d; color:#fff; }
+
+  /* Responsive: 3 per row on md, 1 per row on mobile */
+  @media (max-width: 1200px){
+    .stat-card{ flex:1 1 calc(33.33% - 15px); max-width:calc(33.33% - 15px); }
   }
-
-  .welcome-text {
-    font-size: 1.2rem;
-    color: #14532d;
-    font-weight: 600;
-    font-family: 'Segoe UI', sans-serif;
-  }
-
-  .stats-summary-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-top: 2rem;
-  }
-
-  .stat-card {
-    flex: 1 1 240px;
-    background: #14532d;
-    color: #ffffff;
-    border-radius: 16px;
-    padding: 25px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-  }
-
-  .stat-card h5 {
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    color: #ffffff !important;
-  }
-
-  .stat-value {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 10px;
-    gap: 10px;
-  }
-
-  .stat-value h2 {
-    font-size: 2rem;
-    font-weight: bold;
-    font-family: monospace;
-    color: #ffffff;
-  }
-
-  .stat-value i {
-    font-size: 1.8rem;
-    color: #e3f6df;
-  }
-
-  .overview-wrapper {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-top: 2rem;
-  }
-
-  .overview-card,
-  .summary-card {
-    flex: 1 1 48%;
-    background-color: #ffffff;
-    border: 2px solid #14532d;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    min-height: 250px;
-  }
-
-  .overview-card h5,
-  .summary-card h4 {
-    font-weight: bold;
-    color: #14532d;
-    font-family: 'Georgia', serif;
-    font-size: 1rem;
-  }
-
-  .filter-button {
-    background-color: #14532d;
-    border: none;
-    color: #fff;
-    padding: 5px 14px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-  }
-
-  .filter-button:hover {
-    background-color: #104220;
-  }
-
-  .chart-card {
-    background-color: #ffffff;
-    border: 2px solid #14532d;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-  }
-
-  .business-item {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 15px;
-  }
-
-  .business-item img {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%; /* Circular images */
-  }
-
-  .rank {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #14532d;
-    margin-right: 10px;
-    background-color: #e3f6df;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .star-rating {
-    color: #FFD700; /* Gold color for stars */
-    font-size: 1rem;
-  }
-
-  @media screen and (max-width: 992px) {
-    .overview-card,
-    .summary-card,
-    .stat-card {
-      flex: 1 1 100%;
-    }
-
-    .stats-summary-row,
-    .overview-wrapper {
-      flex-direction: column;
-    }
-
-    .welcome-card {
-      flex-direction: column;
-      align-items: flex-start;
-    }
+  @media (max-width: 768px){
+    .stat-card{ flex:1 1 100%; max-width:100%; }
   }
 </style>
 
-<div class="container">
-  <div class="welcome-card">
-    <img src="{{ session('profile_pic') ?? asset('img/profile.png') }}" alt="Profile">
-    <div class="welcome-text">Welcome back, {{ session('username') ?? 'User' }}!</div>
-  </div>
+<div class="container"
+     data-selected-year="{{ $selectedYear }}"
+     data-selected-month="{{ isset($selectedMonth) ? str_pad($selectedMonth, 2, '0', STR_PAD_LEFT) : 'all' }}"
+     data-selected-month-label="{{ $activeMonthLabel ?? 'All months' }}">
 
+  {{-- ================= TOP SUMMARY (5 CARDS) ================= --}}
   <div class="stats-summary-row">
+    {{-- Dynamic --}}
     <div class="stat-card">
       <h5>NO. OF CONSUMER</h5>
       <div class="stat-value">
@@ -195,6 +58,7 @@
         <i class="bi bi-people-fill"></i>
       </div>
     </div>
+
     <div class="stat-card">
       <h5>NO. OF BUSINESS OWNER</h5>
       <div class="stat-value">
@@ -202,67 +66,50 @@
         <i class="bi bi-shop-window"></i>
       </div>
     </div>
+
+    {{-- Static (as requested) --}}
     <div class="stat-card">
-      <h5>TOTAL NUMBER OF USERS</h5>
+      <h5>NUMBER OF ACTIVE USERS (BUSINESSES)</h5>
       <div class="stat-value">
-        <h2>{{ number_format($consumerCount + $businessOwnerCount) }}</h2>
-        <i class="bi bi-person-lines-fill"></i>
+        <h2>3</h2>
+        <i class="bi bi-person-check-fill"></i>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h5>NUMBER OF INACTIVE USERS (BUSINESSES)</h5>
+      <div class="stat-value">
+        <h2>1</h2>
+        <i class="bi bi-person-x-fill"></i>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <h5>NUMBER OF REGISTERED USERS (BUSINESSES)</h5>
+      <div class="stat-value">
+        <h2>4</h2>
+        <i class="bi bi-person-badge-fill"></i>
       </div>
     </div>
   </div>
 
-  <div class="overview-wrapper">
-    <div class="overview-card">
-      <h5>Business Type Distribution</h5>
-      <canvas id="businessTypeChart" style="max-height: 180px;"></canvas>
-    </div>
-    <div class="summary-card">
-      <h4>Top Rated Businesses</h4>
-      <div class="business-item">
-        <div class="rank">1</div>
-        <img src="https://th.bing.com/th/id/OIP.H3W4yMaKlxlJ7YK3ay6HDgHaHa?w=173&h=180&c=7&r=0&o=7&pid=1.7&rm=3" alt="Business 1">
-        <div>
-          <div><strong>Ikaw Bahala Shop</strong></div>
-          <div class="star-rating">
-            &#9733;&#9733;&#9733;&#9733;&#9733; <!-- 5 stars -->
-          </div>
-        </div>
-      </div>
-      <div class="business-item">
-        <div class="rank">2</div>
-        <img src="https://kahit-saan.weebly.com/uploads/4/0/7/1/40717055/1412908487.png" alt="Business 2">
-        <div>
-          <div><strong>Kahit Saan</strong></div>
-          <div class="star-rating">
-            &#9733;&#9733;&#9733;&#9733;&#9734; <!-- 4 stars -->
-          </div>
-        </div>
-      </div>
-      <div class="business-item">
-        <div class="rank">3</div>
-        <img src="https://th.bing.com/th/id/OIP.uompDkzYBlSMhTLs_rrl9gHaFB?w=257&h=180&c=7&r=0&o=7&pid=1.7&rm=3" alt="Business 3">
-        <div>
-          <div><strong>Kainan sa Dalampasigan</strong></div>
-          <div class="star-rating">
-            &#9733;&#9733;&#9733;&#9733;&#9734; <!-- 4 stars -->
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  {{-- ================= EVENT STATISTICS (UNCHANGED) ================= --}}
   <div class="overview-wrapper">
     <div class="overview-card w-100">
       <h5 class="mb-3">Event Statistics</h5>
+
       <div class="d-flex flex-wrap gap-3">
-        <div class="stat-card position-relative flex-grow-1">
-          <div class="d-flex justify-content-between">
-            <h5>NO. OF EVENTS</h5>
+        {{-- NO. OF EVENTS --}}
+        <div class="stat-card position-relative flex-grow-1" style="flex:1 1 360px; max-width:100%;">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">NO. OF EVENTS</h5>
             <div class="dropdown">
-              <button class="filter-button dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="bi bi-funnel-fill me-1"></i> Filter
+              <button class="filter-button dropdown-toggle" data-bs-toggle="dropdown" id="eventMonthBtn">
+                <i class="bi bi-funnel-fill me-1"></i>
+                <span id="eventMonthLabel">{{ $activeMonthLabel ?? 'All months' }}</span>
               </button>
-              <ul class="dropdown-menu">
+              <ul class="dropdown-menu" id="eventMonthMenu">
+                <li><a class="dropdown-item event-month-option" href="#" data-value="all">All months</a></li>
                 @foreach(['01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December'] as $num => $name)
                   <li><a class="dropdown-item event-month-option" href="#" data-value="{{ $num }}">{{ $name }}</a></li>
                 @endforeach
@@ -275,7 +122,8 @@
           </div>
         </div>
 
-        <div class="stat-card position-relative flex-grow-1">
+        {{-- NO. OF ATTENDEES --}}
+        <div class="stat-card position-relative flex-grow-1" style="flex:1 1 360px; max-width:100%;">
           <div class="d-flex justify-content-between">
             <h5>NO. OF ATTENDEES</h5>
             <div class="dropdown">
@@ -300,7 +148,8 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h5 class="fw-semibold mb-0" style="color: #14532d;">Monthly Event Trend</h5>
           <div class="dropdown">
-            <button class="dropdown-toggle border-0 text-white px-3 py-1 rounded-3" style="background-color: #14532d;" type="button" data-bs-toggle="dropdown">
+            <button class="dropdown-toggle border-0 text-white px-3 py-1 rounded-3"
+                    style="background-color:#14532d;" type="button" data-bs-toggle="dropdown">
               <i class="bi bi-funnel-fill me-1"></i> Filter
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -316,70 +165,95 @@
     </div>
   </div>
 
+  {{-- Persist year/month selections on reload --}}
   <form id="lineChartFilterForm" method="GET" action="{{ route('negosyo.dashboard') }}">
-    <input type="hidden" name="year" id="filterYearInput" value="{{ $selectedYear }}">
+    <input type="hidden" name="year"  id="filterYearInput"  value="{{ $selectedYear }}">
+    <input type="hidden" name="month" id="filterMonthInput" value="{{ isset($selectedMonth) ? str_pad($selectedMonth, 2, '0', STR_PAD_LEFT) : 'all' }}">
   </form>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  const businessTypeCtx = document.getElementById('businessTypeChart').getContext('2d');
-  new Chart(businessTypeCtx, {
-    type: 'pie',
-    data: {
-      labels: {!! json_encode($businessTypeCounts->keys()) !!},
-      datasets: [{
-        data: {!! json_encode($businessTypeCounts->values()) !!},
-        backgroundColor: ['#14532d', '#2e7d32', '#4caf50', '#66bb6a', '#81c784']
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'bottom' }
+  // LINE (Monthly Event Trend)
+  (function(){
+    const el = document.getElementById('eventLineChart');
+    if (!el) return;
+    new Chart(el.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{
+          label: 'Events in {{ $selectedYear }}',
+          data: {!! json_encode(array_values($eventMonthlyData->toArray())) !!},
+          borderColor: '#14532d', backgroundColor: '#14532d', pointBackgroundColor: '#14532d',
+          fill: false, tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
       }
-    }
-  });
+    });
+  })();
 
-  const ctx = document.getElementById('eventLineChart').getContext('2d');
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      datasets: [{
-        label: 'Events in {{ $selectedYear }}',
-        data: {!! json_encode(array_values($eventMonthlyData->toArray())) !!},
-        borderColor: '#14532d',
-        backgroundColor: '#14532d',
-        pointBackgroundColor: '#14532d',
-        fill: false,
-        tension: 0.4
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { stepSize: 1 }
-        }
-      }
-    }
-  });
+  // --- Helpers ---
+  function setMonthActive(monthValue) {
+    document.querySelectorAll('#eventMonthMenu .event-month-option').forEach(el => el.classList.remove('active'));
+    const target = document.querySelector(`#eventMonthMenu .event-month-option[data-value="${monthValue}"]`);
+    if (target) target.classList.add('active');
+  }
+  function updateQueryString(year, month) {
+    const params = new URLSearchParams(window.location.search);
+    params.set('year', year);
+    params.set('month', month);
+    history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+  }
 
+  // INIT
+  (function() {
+    const container = document.querySelector('.container');
+    const label = container.dataset.selectedMonthLabel || 'All months';
+    const month = container.dataset.selectedMonth || 'all';
+    document.getElementById('eventMonthLabel').textContent = label;
+    setMonthActive(month);
+  })();
+
+  // Month filter
   document.querySelectorAll('.event-month-option').forEach(item => {
     item.addEventListener('click', e => {
       e.preventDefault();
-      const month = item.dataset.value;
-      fetch(`/negosyo/events/filter?month=${month}`)
+      const raw   = item.dataset.value;
+      const month = (raw === 'all') ? 'all' : String(raw).padStart(2, '0');
+      const year  = document.querySelector('.container').dataset.selectedYear;
+
+      document.getElementById('eventMonthLabel').textContent = item.textContent.trim();
+      setMonthActive(month);
+      document.getElementById('filterMonthInput').value = month;
+      updateQueryString(year, month);
+
+      fetch(`/negosyo/events/filter?month=${month}&year=${year}`)
         .then(res => res.json())
         .then(data => {
-          document.getElementById('event-count').innerHTML = `<h2>${data.count.toLocaleString()}</h2><i class="bi bi-calendar-event"></i>`;
+          const count = Number(data.count) || 0;
+          document.getElementById('event-count').innerHTML =
+            `<h2>${count.toLocaleString()}</h2><i class="bi bi-calendar-event"></i>`;
+        })
+        .catch(() => {
+          document.getElementById('event-count').innerHTML = `<h2>0</h2><i class="bi bi-calendar-event"></i>`;
         });
     });
   });
 
+  // Year filter
+  document.querySelectorAll('.year-filter-option').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('filterYearInput').value = item.dataset.year;
+      document.getElementById('lineChartFilterForm').submit();
+    });
+  });
+
+  // Attendees filter
   document.querySelectorAll('.attendee-title-option').forEach(item => {
     item.addEventListener('click', e => {
       e.preventDefault();
@@ -387,16 +261,13 @@
       fetch(`/negosyo/attendees/filter?title=${encodeURIComponent(title)}`)
         .then(res => res.json())
         .then(data => {
-          document.getElementById('attendee-count').innerHTML = `<h2>${data.count.toLocaleString()}</h2><i class="bi bi-people"></i>`;
+          const count = Number(data.count) || 0;
+          document.getElementById('attendee-count').innerHTML =
+            `<h2>${count.toLocaleString()}</h2><i class="bi bi-people"></i>`;
+        })
+        .catch(() => {
+          document.getElementById('attendee-count').innerHTML = `<h2>0</h2><i class="bi bi-people"></i>`;
         });
-    });
-  });
-
-  document.querySelectorAll('.year-filter-option').forEach(item => {
-    item.addEventListener('click', e => {
-      e.preventDefault();
-      document.getElementById('filterYearInput').value = item.dataset.year;
-      document.getElementById('lineChartFilterForm').submit();
     });
   });
 </script>
