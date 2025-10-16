@@ -7,6 +7,8 @@ use App\Models\Registration;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\RegistrationSubmitted;
+use App\Mail\EventInviteMail;
+use App\Models\Event;
 
 class RegistrationController extends Controller
 {
@@ -42,10 +44,17 @@ class RegistrationController extends Controller
 
 		$registration = Registration::create($validator->validated());
 
-		// Send email to the configured MAIL_FROM_ADDRESS
+
+		// Send email to the configured MAIL_FROM_ADDRESS (admin)
 		$adminEmail = config('mail.from.address');
 		if ($adminEmail) {
 			Mail::to($adminEmail)->send(new RegistrationSubmitted($registration));
+		}
+
+		// Send event invite email to the registering user
+		$event = Event::find($registration->event_id);
+		if ($event && $registration->email) {
+			Mail::to($registration->email)->send(new EventInviteMail($event, $registration));
 		}
 
 		return response()->json([

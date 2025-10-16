@@ -67,7 +67,7 @@
       <table class="table table-bordered table-hover" id="businessTable">
         <thead>
           <tr>
-            <th>Business No.</th>
+            <!-- Removed Business No. column -->
             <th>Business Name</th>
             <th>Business Type</th>
             <th>Business Address</th>
@@ -76,7 +76,6 @@
         <tbody>
           @foreach($businesses as $biz)
           <tr>
-            <td>{{ $biz->business_id }}</td>
             <td>{{ $biz->business_name }}</td>
             <td>{{ $biz->business_type }}</td>
             <td>{{ $biz->business_address }}</td>

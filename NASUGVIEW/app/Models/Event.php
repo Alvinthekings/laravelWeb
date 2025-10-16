@@ -8,6 +8,8 @@ use Carbon\Carbon;
 
 class Event extends Model
 {
+    // Ensure all attributes are visible in API responses
+    protected $hidden = [];
     use HasFactory;
 
     protected $table = 'events';

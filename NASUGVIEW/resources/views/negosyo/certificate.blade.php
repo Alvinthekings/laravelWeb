@@ -4,132 +4,69 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 <style>
-  body {
-    background: #d0e7cc;
-  }
+  body { background: #d0e7cc; }
 
   .btn-green, .btn-primary, .btn-outline-success, .btn-success {
-    background: #14532d!important;
-    border-color: #14532d!important;
-    color: #fff!important;
-    border-radius: 14px;
-    font-weight: 700;
+    background: #14532d!important; border-color: #14532d!important; color: #fff!important;
+    border-radius: 14px; font-weight: 700;
   }
-
   .btn-green:hover, .btn-primary:hover, .btn-outline-success:hover, .btn-success:hover {
-    background: #0f3f24!important;
-    border-color: #0f3f24!important;
-    color: #fff!important;
+    background: #0f3f24!important; border-color: #0f3f24!important; color: #fff!important;
   }
 
-  .page-card {
-    margin: 22px auto;
-    padding: 18px;
-    border: 2px solid #14532d;
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
-  }
+  .page-card { margin: 22px auto; padding: 18px; border: 2px solid #14532d; border-radius: 20px;
+    background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .08); }
+  .page-title { font: 700 26px Georgia, serif; color: #204020; margin: 0; }
 
-  .page-title {
-    font: 700 26px Georgia, serif;
-    color: #204020;
-    margin: 0;
-  }
-
-  .cert-grid {
-    display: grid;
-    gap: 18px;
-    margin-top: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  }
-
-  @media (max-width: 768px) {
-    .cert-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .cert-card {
-    background: #fff;
-    border: 1px solid #dbe7d6;
-    border-radius: 14px;
-    overflow: visible;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 0;
-    padding: 0;
-  }
+  .cert-grid { display: grid; gap: 18px; margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .cert-card { background: #fff; border: 1px solid #dbe7d6; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 6px 22px rgba(0,0,0,.06); display: flex; flex-direction: column; }
 
   .pill {
-    align-self: flex-start;
-    margin: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #2f855a;
-    background: #f6fff7;
-    border: 1px solid #bfe8c7;
-    border-radius: 7px;
+    align-self: flex-start; margin: 12px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 10px; font-size: 12px; font-weight: 800; color: #2f855a; background: #f6fff7;
+    border: 1px solid #bfe8c7; border-radius: 7px;
   }
+  .pill:before { content:""; width: 6px; height: 16px; background:#2f855a; border-radius:3px; }
 
-  .pill:before {
-    content: "";
-    width: 6px;
-    height: 16px;
-    background: #2f855a;
-    border-radius: 3px;
+  .thumb { position: relative; width: 100%; aspect-ratio: 842 / 595; background: #f5faf5;
+    border-top: 1px solid #edf5ea; border-bottom: 1px solid #edf5ea; overflow: hidden; }
+  .thumb img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .thumb iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+
+  .meta { padding: 12px 14px; text-align: center; }
+  .meta .main { font-weight: 800; letter-spacing: .5px; }
+  .meta .sub { font-weight: 700; margin-top: -2px; }
+  .actions { padding: 12px 14px; }
+
+  /* ====== success popup (right image) ====== */
+  .flash-overlay{ position: fixed; inset: 0; display:flex; align-items:center; justify-content:center;
+    background: rgba(0,0,0,.08); z-index: 9999; padding: 16px; animation: flashFadeIn .12s ease-out; }
+  .flash-card{ position: relative; background:#fff; border-radius:20px; min-width:280px; max-width:96vw;
+    padding:22px 28px; box-shadow:0 10px 40px rgba(0,0,0,.12); border:1px solid #000; display:flex;
+    flex-direction:column; align-items:center; gap:12px; transform:scale(.96); animation: flashPopIn .12s ease-out forwards; }
+  .flash-card .icon{ width:44px; height:44px; border-radius:10px; display:grid; place-items:center; color:#fff; background:#14532d; }
+  .flash-card .text{ font-weight:700; color:#000; text-align:center; }
+  .flash-card .close-btn{ position:absolute; top:6px; right:10px; border:0; background:transparent; font-size:26px; line-height:1; color:#6b7280; cursor:pointer; }
+  @keyframes flashPopIn { to { transform: scale(1) } }
+  @keyframes flashPopOut { to { transform: scale(.96); opacity:0 } }
+  @keyframes flashFadeIn { from { opacity:0 } to { opacity:1 } }
+  @keyframes flashFadeOut { to { opacity:0 } }
+
+  /* ====== confirm dialog (left image) ====== */
+  .confirm-overlay{ position: fixed; inset: 0; display:none; align-items:center; justify-content:center;
+    background: rgba(0,0,0,.12); z-index: 10000; padding: 16px; }
+  .confirm-card{ background:#fff; border-radius:20px; border:1px solid #000; width: min(92vw, 420px);
+    padding: 26px 28px; box-shadow: 0 12px 44px rgba(0,0,0,.18); text-align:center; }
+  .confirm-text{ font-weight:700; color:#000; margin: 2px 0 18px; }
+  .confirm-actions{ display:flex; gap:14px; justify-content:center; }
+  .btn-cancel{
+    min-width:120px; border-radius:9999px; padding:10px 16px;
+    border:1px solid #cbd5e1; background:#9aa3ad; color:#fff; font-weight:700;
   }
-
-  .thumb {
-    width: 100%;
-    max-width: 600px;
-    aspect-ratio: 297/210; /* A4 landscape */
-    background: #fff;
-    border: none;
-    border-radius: 0;
-    overflow: hidden;
-    margin: 0 auto;
-    box-shadow: none;
-    padding: 0;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .thumb iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: #fff;
-    display: block;
-    margin: 0;
-    box-sizing: border-box;
-  }
-
-  .meta {
-    padding: 12px 14px;
-    text-align: center;
-  }
-
-  .meta .main {
-    font-weight: 800;
-    letter-spacing: .5px;
-  }
-
-  .meta .sub {
-    font-weight: 700;
-    margin-top: -2px;
-  }
-
-  .actions {
-    padding: 12px 14px;
+  .btn-delete{
+    min-width:120px; border-radius:9999px; padding:10px 16px;
+    border:1px solid #14532d; background:#14532d; color:#fff; font-weight:700;
   }
 </style>
 
@@ -142,6 +79,36 @@
       </a>
     </div>
 
+    {{-- success / error popup --}}
+    @php
+      $flashType = session('error') ? 'error' : (session('success') ? 'success' : null);
+      $flashMsg  = session('success') ?? session('error') ?? session('status') ?? session('message');
+      if(!$flashMsg && $flashType === 'success'){ $flashMsg = 'Success!'; }
+    @endphp
+    @if($flashType && $flashMsg)
+      <div id="flash-popup-overlay" class="flash-overlay">
+        <div class="flash-card {{ $flashType }}">
+          <button type="button" class="close-btn">&times;</button>
+          <div class="icon">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M20.285 6.708a1 1 0 0 1 0 1.414l-9.192 9.192a1 1 0 0 1-1.414 0L3.715 10.54a1 1 0 1 1 1.414-1.414l5.263 5.263 8.485-8.485a1 1 0 0 1 1.408 0Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="text">{{ $flashMsg }}</div>
+        </div>
+      </div>
+      <script>
+        (function(){
+          const overlay = document.getElementById('flash-popup-overlay'); if(!overlay) return;
+          const card = overlay.querySelector('.flash-card'); const btn = overlay.querySelector('.close-btn');
+          const closePopup = () => { overlay.style.animation='flashFadeOut .12s ease-in forwards'; card.style.animation='flashPopOut .12s ease-in forwards'; setTimeout(()=>overlay.remove(),140); };
+          const t = setTimeout(closePopup, 2200);
+          btn?.addEventListener('click', ()=>{ clearTimeout(t); closePopup(); });
+          document.addEventListener('keydown', e => { if(e.key==='Escape'){ clearTimeout(t); closePopup(); }} );
+        })();
+      </script>
+    @endif
+
     @if(($certs ?? collect())->count())
       <div class="cert-grid">
         @foreach($certs as $c)
@@ -149,10 +116,22 @@
             <span class="pill">Certificate</span>
 
             <div class="thumb">
-              @if($c->pdf_path)
-    <iframe class="pdf-thumb" title="Preview" loading="lazy"
-      src="{{ asset('storage/'.$c->pdf_path) }}#toolbar=0&navpanes=0&scrollbar=0&view=FitH">
-    </iframe>
+              @php
+                $imgPreview = null;
+                if ($c->pdf_path) {
+                  $imgPath = 'cert_previews/' . $c->certificate_id . '.jpg';
+                  if (\Illuminate\Support\Facades\Storage::disk('public')->exists($imgPath)) {
+                    $imgPreview = asset('storage/' . $imgPath);
+                  }
+                }
+              @endphp
+
+              @if($imgPreview)
+                <img loading="lazy" src="{{ $imgPreview }}" alt="Certificate Preview">
+              @elseif($c->pdf_path)
+                <iframe class="pdf-thumb" title="Preview" loading="lazy"
+                        src="{{ asset('storage/'.$c->pdf_path) }}#page=1&view=Fit&zoom=page-fit&toolbar=0&navpanes=0&scrollbar=0">
+                </iframe>
               @endif
             </div>
 
@@ -163,10 +142,20 @@
 
             <div class="actions">
               @if($c->pdf_path)
-                <a class="btn btn-green w-100" target="_blank" href="{{ asset('storage/'.$c->pdf_path) }}">
+                <a class="btn btn-green w-100 mb-2" target="_blank"
+                   href="{{ asset('storage/'.$c->pdf_path) }}#page=1&view=Fit&zoom=page-fit">
                   <i class="bi bi-box-arrow-up-right me-1"></i> View PDF
                 </a>
               @endif
+
+              <form id="delete-form-{{ $c->certificate_id }}" method="POST" action="{{ route('negosyo.certificate.destroy', $c->certificate_id) }}">
+                @csrf
+                @method('DELETE')
+                <button type="button" class="btn btn-green w-100 btn-open-confirm"
+                        data-target="delete-form-{{ $c->certificate_id }}">
+                  <i class="bi bi-trash3 me-1"></i> Delete
+                </button>
+              </form>
             </div>
           </div>
         @endforeach
@@ -177,24 +166,52 @@
   </div>
 </div>
 
+{{-- ===== Confirm dialog (looks like your left image) ===== --}}
+<div id="confirm-overlay" class="confirm-overlay">
+  <div class="confirm-card">
+    <div class="confirm-text">Are you sure you want to detele this post?</div>
+    <div class="confirm-actions">
+      <button type="button" class="btn-cancel">Cancel</button>
+      <button type="button" class="btn-delete">Delete</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
-  // Lazy-load PDF previews
-  const frames = document.querySelectorAll('.pdf-thumb');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          const f = e.target;
-          if (f.dataset.src && !f.src) f.src = f.dataset.src;
-          io.unobserve(f);
-        }
-      });
-    }, { rootMargin: '200px' });
-    frames.forEach(f => io.observe(f));
-  } else {
-    frames.forEach(f => f.src = f.dataset.src);
+  const overlay = document.getElementById('confirm-overlay');
+  const btnCancel = overlay.querySelector('.btn-cancel');
+  const btnDelete = overlay.querySelector('.btn-delete');
+  let pendingFormId = null;
+
+  function openConfirm(formId){
+    pendingFormId = formId;
+    overlay.style.display = 'flex';
+    document.body.dataset.scrollLock = '1';
+    document.body.style.overflow = 'hidden';
   }
+  function closeConfirm(){
+    overlay.style.display = 'none';
+    pendingFormId = null;
+    if (document.body.dataset.scrollLock) {
+      document.body.style.overflow = '';
+      delete document.body.dataset.scrollLock;
+    }
+  }
+
+  document.querySelectorAll('.btn-open-confirm').forEach(btn => {
+    btn.addEventListener('click', () => openConfirm(btn.dataset.target));
+  });
+  btnCancel.addEventListener('click', closeConfirm);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) closeConfirm(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeConfirm(); });
+
+  btnDelete.addEventListener('click', () => {
+    if (!pendingFormId) return closeConfirm();
+    const form = document.getElementById(pendingFormId);
+    closeConfirm();
+    form?.submit();
+  });
 })();
 </script>
 @endsection

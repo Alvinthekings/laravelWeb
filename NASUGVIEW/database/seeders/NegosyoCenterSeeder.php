@@ -22,7 +22,7 @@ class NegosyoCenterSeeder extends Seeder
                 'address' => '123 Mabini Street, Barangay 78, Grace Park West, Caloocan City, Metro Manila',
                 'contact_person' => 'Raymond',
                 'contact_number' => '09916876788',
-                'email' => 'matalograymond56@gmail.com'
+                'email_address' => 'matalograymond56@gmail.com'
             ],
             [
                 'negosyo_center_id' => 18,
@@ -31,7 +31,7 @@ class NegosyoCenterSeeder extends Seeder
                 'address' => '123 Mabini Street, Barangay 78, Grace Park West, Caloocan City, Metro Manila',
                 'contact_person' => 'Raymond',
                 'contact_number' => '09916876788',
-                'email' => 'tampisjaztin07@gmail.com'
+                'email_address' => 'tampisjaztin07@gmail.com'
             ],
             [
                 'negosyo_center_id' => 19,
@@ -40,7 +40,7 @@ class NegosyoCenterSeeder extends Seeder
                 'address' => '123 Mabini Street, Barangay 78, Grace Park West, Caloocan City, Metro Manila',
                 'contact_person' => 'Raymond',
                 'contact_number' => '09916876788',
-                'email' => 'tampisjaztin07@gmail.com'
+                'email_address' => 'tampisjaztin07@gmail.com'
             ]
         ]);
         }

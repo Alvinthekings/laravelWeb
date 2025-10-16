@@ -2,6 +2,7 @@
 
 @section('content')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 
 <style>
   :root{ --gold:#d4af37; --theme:#000; }
@@ -17,13 +18,11 @@
   }
   .title{ margin:0; font:700 26px Georgia,serif; color:#204020; }
 
-  /* THEME BUTTON — use this everywhere */
   .btn-green{ background:#14532d; color:#fff; border:none; border-radius:12px; padding:.55rem 1rem; font-weight:700 }
   .btn-green.btn-sm{ padding:.35rem .7rem; border-radius:10px; font-weight:700 }
   .btn-green:hover{ background:#0f3f24; color:#fff }
   .btn-green i{ color:#fff }
 
-  /* Safety net: force any outline variants to look like the green button */
   .btn-outline-success, .btn-outline-secondary, .btn-outline-danger{
     background:#14532d !important; color:#fff !important; border-color:#14532d !important;
   }
@@ -35,7 +34,7 @@
   .logo-row, .sig-row{ border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px; }
   .section-title{ font-weight:700; color:#204020; margin:4px 0 10px }
 
-  /* Preview (same card body) */
+  /* Preview box */
   .viewport{ background:#f8fcf8; border:1px solid #e5e7eb; border-radius:12px; padding:16px; overflow:auto; height:68vh }
   .scale{ transform-origin: top left; display:inline-block; }
 
@@ -51,7 +50,7 @@
   .title-sub{ font-size:18px; font-weight:700; text-align:center; margin:-6px 0 12px; color:var(--theme) }
   .presented{ text-align:center; margin:12px 0; color:#333 }
   .name-line{ width:60%; height:0; border-top:2px solid #000; margin:18px auto 0 }
-  .date{ text-align:center; margin-top:18px }
+  .desc-text{ text-align:center; margin-top:18px; color:#333 }
 
   .sigs{ display:flex; gap:24px; justify-content:space-between; align-items:flex-end; margin-top:26px; flex-wrap:wrap }
   .sig{ flex:1 1 0; text-align:center; min-width:230px }
@@ -59,6 +58,29 @@
   .sig .line{ width:80%; border-top:2px solid #000; margin:8px auto 6px }
   .sig .nm{ font-weight:700 }
   .sig .ttl{ color:#333 }
+
+  /* --- success popup (RIGHT SIDE) --- */
+  .flash-overlay{
+    position:fixed; inset:0; display:none;
+    align-items:center;            /* vertical center */
+    justify-content:flex-end;      /* push to right side */
+    background:rgba(0,0,0,.08); z-index:9999; padding:16px;
+  }
+  .flash-card{
+    background:#fff; border:1px solid #111; border-radius:16px; min-width:280px;
+    padding:22px 24px; box-shadow:0 10px 40px rgba(0,0,0,.12);
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    margin-right:24px;             /* distance from right edge */
+  }
+  .flash-card .icon{
+    width:48px; height:48px; border-radius:12px; display:grid; place-items:center;
+    color:#fff; background:#14532d;
+  }
+  .flash-card .text{ font-weight:700; color:#000; text-align:center; }
+  @media (max-width:640px){
+    .flash-overlay{ justify-content:center; }
+    .flash-card{ margin-right:0; }
+  }
 </style>
 
 <div class="card card-designer">
@@ -68,7 +90,6 @@
       <a href="{{ route('negosyo.certificate') }}" class="btn btn-green">
         <i class="bi bi-arrow-left"></i> Back
       </a>
-      {{-- Save button is at the bottom under the preview --}}
     </div>
   </div>
 
@@ -136,7 +157,7 @@
               <div id="pPresented" class="presented">This certificate is awarded to</div>
               <div class="name-line"></div>
 
-              <div class="date">Issued on</div>
+              <div class="desc-text">for her active participation in cluster training activity entitled</div>
             </div>
 
             <div id="pSigs" class="sigs"></div>
@@ -155,13 +176,25 @@
   </div>
 </div>
 
+<!-- Success popup (right side) -->
+<div id="save-flash" class="flash-overlay" role="status" aria-live="polite">
+  <div class="flash-card">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" width="28" height="28">
+        <path d="M20.285 6.708a1 1 0 0 1 0 1.414l-9.192 9.192a1 1 0 0 1-1.414 0L3.715 10.54a1 1 0 1 1 1.414-1.414l5.263 5.263 8.485-8.485a1 1 0 0 1 1.408 0Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <div id="save-flash-text" class="text">Created Successfully!</div>
+  </div>
+</div>
+
 <script>
 (() => {
   const $ = s => document.querySelector(s);
   const setText = (sel, v) => $(sel).textContent = v;
   const setSrc  = (sel, v) => $(sel).setAttribute('src', v || '');
 
-  /* ---- Fit preview width ---- */
+  /* Fit preview width */
   const scaleEl = $('#scale'), viewport = $('#viewport'), baseW = 1100;
   const fit = () => {
     const w = viewport.clientWidth - 24;
@@ -171,7 +204,7 @@
   new ResizeObserver(fit).observe(viewport);
   window.addEventListener('load', fit);
 
-  /* ---- Bind controls ---- */
+  /* Bind controls */
   $('#inpColor').addEventListener('input', e => {
     document.documentElement.style.setProperty('--theme', e.target.value);
     document.querySelector('.title-main').style.color = e.target.value;
@@ -186,10 +219,10 @@
   const bind = (i, o) => { $(i).addEventListener('input', e => setText(o, e.target.value)); setText(o, $(i).value); };
   bind('#inpPresented', '#pPresented');
 
-  /* ---- Helpers ---- */
+  /* Helpers */
   const readAsDataURL = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
 
-  /* ---- LOGOS (max 2; 1=center, 2=left+right) ---- */
+  /* LOGOS (max 2; 1=center, 2=left+right) */
   let logos = [{ img:'' }];
 
   const renderLogosControls = () => {
@@ -259,7 +292,7 @@
 
   renderLogosControls(); renderPreviewLogos();
 
-  /* ---- SIGNATORIES (start with 1) ---- */
+  /* SIGNATORIES (start with 1) */
   let signatories = [{ img:'', name:'', title:'' }];
 
   const renderSigControls = () => {
@@ -337,7 +370,7 @@
 
   renderSigControls(); renderPreviewSigs();
 
-  /* ---- SAVE ---- */
+  /* SAVE */
   const payload = () => {
     const imgs = logos.map(l=>l.img).filter(Boolean);
     return {
@@ -348,21 +381,38 @@
       logo_left:   imgs[0] || '',
       logo_right:  imgs[1] || '',
       signatories: JSON.stringify(signatories),
-      signup_id:   $('#signupId').value,
-      _token:      '{{ csrf_token() }}'
+      signup_id:   $('#signupId').value
     };
   };
 
   document.getElementById('btnSave').addEventListener('click', async () => {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     try{
       const res = await fetch('{{ route('negosyo.certificate.save') }}', {
         method:'POST',
-        headers:{ 'Accept':'application/json' },
-        body: new URLSearchParams(payload())
+        headers:{
+          'Content-Type':'application/json',
+          'Accept':'application/json',
+          'X-CSRF-TOKEN': csrf
+        },
+        body: JSON.stringify(payload())
       });
-      const data = await res.json();
-      if(!res.ok || !data.ok) throw new Error(data.message || 'Save failed');
-      alert('Saved! Certificate ID: ' + data.id);
+      const data = await res.json().catch(() => ({}));
+      if(!res.ok || !data.ok) {
+        const msg = data.message || (data.errors ? JSON.stringify(data.errors) : `HTTP ${res.status}`);
+        throw new Error(msg);
+      }
+
+      // Show success popup then redirect to certificates list
+      const overlay = document.getElementById('save-flash');
+      const textEl  = document.getElementById('save-flash-text');
+      textEl.textContent = 'Created Successfully!';
+      overlay.style.display = 'flex';
+
+      setTimeout(() => {
+        window.location.href = "{{ route('negosyo.certificate') }}";
+      }, 1600);
+
     }catch(err){
       alert('Error: ' + err.message);
     }

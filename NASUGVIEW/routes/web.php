@@ -123,28 +123,31 @@ Route::prefix('admin')->middleware(['auth.session'])->name('admin.')->group(func
 
 
 // routes/web.php
-
 Route::prefix('negosyo')->name('negosyo.')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [AnalyticsController::class, 'index'])->name('dashboard');
 
     // Certificates
-    Route::get('/certificates', [CertificateController::class, 'index'])->name('certificate');   // negosyo.certificate
-    Route::get('/certificates/designer', [CertificateController::class, 'designer'])->name('certificate.designer'); // full-page designer
+    Route::get('/certificates', [CertificateController::class, 'index'])->name('certificate');
+    Route::get('/certificates/designer', [CertificateController::class, 'designer'])->name('certificate.designer');
     Route::post('/certificates/save', [CertificateController::class, 'store'])->name('certificate.save');
+    Route::delete('/certificates/{certificate_id}', [CertificateController::class, 'destroy'])->name('certificate.destroy');
 
-    // --- Events (explicit: list + create + store) ---
-    // NOTE: We are NOT using Route::resource here to avoid extra routes you don't need.
-    Route::get('/events', [EventController::class, 'index'])->name('events.index');      // list
-    Route::get('/events/create', [EventController::class, 'create'])->name('events.create'); // form
-    Route::post('/events', [EventController::class, 'store'])->name('events.store');     // save
+    // --- Events ---
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
     Route::get('/events/{event_id}/edit', [EventController::class, 'edit'])->name('events.edit');
     Route::get('/events/{event_id}', [EventController::class, 'show'])->name('events.show');
     Route::delete('/events/{event_id}', [EventController::class, 'destroy'])->name('events.destroy');
     Route::put('/events/{id}', [EventController::class, 'update'])->name('events.update');
 
-
+    // ✅ Export (HARD-CODED) — correct path & name (no double prefix)
+    Route::get('/events/{eventId}/export/tabulation', [EventController::class, 'exportTabulation'])
+        ->name('events.export.tabulation');   // final name = negosyo.events.export.tabulation
+    Route::get('/events/{eventId}/tabulation', [EventController::class, 'viewTabulation'])
+        ->name('events.tabulation.view');
     // Business
     Route::get('/business', [BusinessController::class, 'index'])->name('business');
 
@@ -160,8 +163,6 @@ Route::prefix('negosyo')->name('negosyo.')->group(function () {
     Route::get('/events/filter', [AnalyticsController::class, 'filterEvents'])->name('events.filter');
     Route::get('/attendees/filter', [AnalyticsController::class, 'filterAttendees'])->name('attendees.filter');
 });
-
-
 
 
 
@@ -231,3 +232,9 @@ Route::get('/business/edit-post/{id}', [BusinessMarketplaceController::class, 'e
 Route::post('/business/{id}/postservice', [PostingController::class, 'postService'])->name('business.postservice');
 Route::post('/business/{id}/postproduct', [PostingController::class, 'postProduct'])->name('business.postproduct');
 Route::post('/business/{id}/postmenu', [PostingController::class, 'postMenu'])->name('business.postmenu');
+
+// --- DEV ONLY: Force session signup_id for demo/testing ---
+Route::get('/force-signup/{id}', function($id) {
+    session(['signup_id' => $id]);
+    return 'Session signup_id set to ' . $id;
+});

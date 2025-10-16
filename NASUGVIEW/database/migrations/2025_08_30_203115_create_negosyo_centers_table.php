@@ -14,7 +14,7 @@ return new class extends Migration {
         $table->string('address', 255);
         $table->string('contact_person', 150)->nullable();
         $table->string('contact_number', 50)->nullable();
-        $table->string('email', 100);
+  $table->string('email_address', 100);
         $table->foreign('municipality_id')
           ->references('municipality_id')->on('municipality')
           ->onDelete('cascade');
